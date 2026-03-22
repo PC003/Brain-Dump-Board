@@ -1,0 +1,44 @@
+1.LocalStorage 
+So notes don’t disappear on refresh.
+
+
+2.Edit & Delete Buttons
+
+Each note/task can have:
+Edit icon
+Delete icon
+
+
+3.Date-Based Tasks (Instead of Today / Week / Long Term)
+
+Date picker (on right click)-ANother Section to show date and task pending
+Auto grouping by date
+
+4.Priority Tags
+
+High / Medium / Low
+Color-coded borders
+
+
+
+5. Keyboard Support
+
+Enter → Add note
+Esc → Cancel drag
+Shows attention to accessibility.
+
+6.Analytics & Insights Dashboard
+
+Tasks completed today / week
+Productivity streak
+Chaos → Clarity ratio
+
+
+Progress bars
+Simple charts (CSS or canvas)
+
+7.Focus & Productivity Modes
+Focus Mode- With Timer to show 
+Shows only today’s or selected date tasks
+Hides chaos zone
+Deep Work Mode
