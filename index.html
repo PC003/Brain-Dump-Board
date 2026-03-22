@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🧠 Brain Dump Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link href="style.css" rel="stylesheet">
+</head>
+<body>
+
+<div id="loginScreen">
+  <div class="login-wrap">
+    <div class="login-logo">🧠 Brain Dump</div>
+    <div class="login-sub">TEAM PRODUCTIVITY BOARD</div>
+
+    <div class="role-tabs">
+      <div class="rtab active-admin" id="tabAdmin" onclick="switchLoginRole('admin')">👑 Admin / Manager</div>
+      <div class="rtab" id="tabUser" onclick="switchLoginRole('user')">👤 Team Member</div>
+    </div>
+
+    <div class="login-card">
+      <div class="lfield" id="userSelectField" style="display:none">
+        <label>Select Your Account</label>
+        <select id="loginUserSelect"></select>
+      </div>
+      <div class="lfield">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Enter password…" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <button class="login-btn admin-btn" id="loginBtn" onclick="doLogin()">Sign In as Admin</button>
+      <div class="login-err" id="loginErr"></div>
+    </div>
+
+    <div class="login-hint">
+      <div class="lh-title">🔑 Demo Credentials</div>
+      <div class="lh-row"><span>Admin</span> password: <b>admin123</b></div>
+      <div class="lh-row"><span>Alex Chen</span> password: <b>alex123</b></div>
+      <div class="lh-row"><span>Priya Sharma</span> password: <b>priya123</b></div>
+      <div class="lh-row"><span>Marcus Lee</span> password: <b>marcus123</b></div>
+    </div>
+  </div>
+</div>
+
+
+<div id="mainApp">
+
+  <div class="deep-banner" id="deepBanner">⚡ DEEP WORK MODE — ALL DISTRACTIONS HIDDEN</div>
+
+ 
+  <div class="topbar">
+    <div class="logo">🧠 Brain Dump</div>
+    <div class="role-badge" id="topRoleBadge">ADMIN</div>
+    <div class="user-name-top" id="topUserName"></div>
+    <div class="tb-spacer"></div>
+    <div id="userTopBtns" style="display:none;gap:7px;flex-wrap:wrap;">
+      <button class="tbtn" id="btnA" onclick="toggleAnalytics()">📊 Analytics</button>
+      <button class="tbtn" id="btnP" onclick="togglePending()">📅 Pending</button>
+      <button class="tbtn" id="btnF" onclick="toggleFocus()">🎯 Focus</button>
+      <button class="tbtn" id="btnD" onclick="toggleDeep()">⚡ Deep</button>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+  </div>
+
+ 
+  <div id="adminDash">
+    <div class="dash-header">
+      <div>
+        <div class="dash-title">Manager Dashboard</div>
+        <div class="dash-subtitle">Assign tasks, monitor team progress, manage users</div>
+      </div>
+    </div>
+
+    <div class="admin-stats" id="adminStats"></div>
+
+    <div class="admin-tabs">
+      <div class="atab active" onclick="switchAdminTab('overview')" id="atab-overview">👥 Team Overview</div>
+      <div class="atab" onclick="switchAdminTab('assign')" id="atab-assign">📋 Assign Tasks</div>
+      <div class="atab" onclick="switchAdminTab('alltasks')" id="atab-alltasks">📊 All Tasks</div>
+      <div class="atab" onclick="switchAdminTab('users')" id="atab-users">⚙️ Manage Users</div>
+    </div>
+
+   
+    <div class="admin-tab-content visible" id="tab-overview">
+      <div class="users-grid" id="usersGrid"></div>
+    </div>
+
+   
+    <div class="admin-tab-content" id="tab-assign">
+      <div class="assign-panel">
+        <div class="ap-title">📋 Assign New Task</div>
+        <div class="assign-form">
+          <div class="af-field">
+            <label>Assign To</label>
+            <select id="assignTo"></select>
+          </div>
+          <div class="af-field">
+            <label>Priority</label>
+            <select id="assignPri">
+              <option value="low">🟢 Low</option>
+              <option value="med" selected>🟡 Medium</option>
+              <option value="high">🔴 High</option>
+            </select>
+          </div>
+          <div class="af-field">
+            <label>Due Date</label>
+            <input type="date" id="assignDue">
+          </div>
+          <div class="af-field full">
+            <label>Task Description</label>
+            <textarea id="assignText" rows="2" placeholder="Describe the task clearly…"></textarea>
+          </div>
+          <div class="af-field full" style="display:flex;justify-content:flex-end">
+            <button class="assign-submit" onclick="doAssignTask()">📤 Assign Task</button>
+          </div>
+        </div>
+      </div>
+      
+      <div style="font-family:var(--fh);font-size:.8rem;font-weight:700;margin-bottom:10px;">Recently Assigned</div>
+      <div class="tasks-table" id="recentTable"><div style="padding:20px;text-align:center;color:var(--muted);font-size:.75rem">No tasks assigned yet</div></div>
+    </div>
+
+   
+    <div class="admin-tab-content" id="tab-alltasks">
+      <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+        <select id="filterUser" onchange="renderAllTasksTable()" style="padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--fm);font-size:.72rem;outline:none;">
+          <option value="">All Members</option>
+        </select>
+        <select id="filterStatus" onchange="renderAllTasksTable()" style="padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--fm);font-size:.72rem;outline:none;">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="done">Done</option>
+          <option value="overdue">Overdue</option>
+        </select>
+        <select id="filterPri" onchange="renderAllTasksTable()" style="padding:7px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--fm);font-size:.72rem;outline:none;">
+          <option value="">All Priorities</option>
+          <option value="high">🔴 High</option>
+          <option value="med">🟡 Medium</option>
+          <option value="low">🟢 Low</option>
+        </select>
+      </div>
+      <div class="tasks-table" id="allTasksTable"></div>
+    </div>
+
+    <!-- Manage Users -->
+    <div class="admin-tab-content" id="tab-users">
+      <div class="add-user-form">
+        <div style="font-family:var(--fh);font-size:.88rem;font-weight:800;margin-bottom:12px;">➕ Add Team Member</div>
+        <div class="auf-grid">
+          <div class="af-field"><label>Full Name</label><input type="text" id="newUserName" placeholder="Jane Doe"></div>
+          <div class="af-field"><label>Role / Title</label><input type="text" id="newUserRole" placeholder="Developer"></div>
+          <div class="af-field"><label>Password</label><input type="password" id="newUserPass" placeholder="••••••"></div>
+          <div class="af-field" style="display:flex;align-items:flex-end">
+            <button class="assign-submit" onclick="doAddUser()" style="width:100%">Add</button>
+          </div>
+        </div>
+      </div>
+      <div id="manageUsersList"></div>
+    </div>
+  </div>
+
+
+  <div id="userApp">
+   
+    <div class="assigned-section" id="assignedSection">
+      <div class="as-header" onclick="toggleAssigned()">
+        <div class="as-title">📬 Tasks from Manager</div>
+        <div class="as-badge" id="assignedBadge">0</div>
+        <div class="as-chevron open" id="assignedChevron">▶</div>
+      </div>
+      <div class="assigned-list" id="assignedList"></div>
+    </div>
+
+    
+    <div class="app" id="boardApp">
+      <div class="zone chaos-zone">
+        <div class="zone-hd">
+          <div class="zone-title">⚡ Chaos Zone</div>
+          <div class="zone-badge" id="chaosBadge">0 thoughts</div>
+        </div>
+        <div class="input-row">
+          <input class="ni" id="noteInput" placeholder="Dump a thought… (Enter)" autocomplete="off">
+          <select class="psel" id="priSel">
+            <option value="low">🟢 Low</option>
+            <option value="med" selected>🟡 Med</option>
+            <option value="high">🔴 High</option>
+          </select>
+          <button class="addbtn" onclick="addNote()">+ Add</button>
+        </div>
+        <div class="chaos-area" id="chaosArea"></div>
+      </div>
+
+      <div class="zone organized-zone">
+        <div class="zone-hd">
+          <div class="zone-title">✅ Clear Plan</div>
+          <div class="zone-badge" id="tasksBadge">0 tasks</div>
+        </div>
+        <div class="focus-panel" id="focusPanel">
+          <div class="tlabel">FOCUS TIMER</div>
+          <div class="timer-display" id="timerDisp">25:00</div>
+          <div class="presets">
+            <button class="preset active" onclick="setTimer(25,this)">25m</button>
+            <button class="preset" onclick="setTimer(45,this)">45m</button>
+            <button class="preset" onclick="setTimer(90,this)">90m</button>
+          </div>
+          <div class="tbtns-row">
+            <button class="tpbtn start" id="tStart" onclick="startTimer()">▶ Start</button>
+            <button class="tpbtn pause" id="tPause" onclick="pauseTimer()" style="display:none">⏸ Pause</button>
+            <button class="tpbtn reset" onclick="resetTimer()">↺ Reset</button>
+          </div>
+        </div>
+        <div class="date-nav">
+          <button class="dnbtn" onclick="shiftDay(-1)">‹</button>
+          <input type="date" id="datePicker" onchange="renderTasks()">
+          <button class="dnbtn" onclick="shiftDay(1)">›</button>
+          <button class="dnbtn" style="font-size:.65rem;padding:6px 8px" onclick="goToday()">Today</button>
+        </div>
+        <div class="dlabel" id="dlabel"></div>
+        <div class="tasks-area" id="tasksArea"></div>
+      </div>
+
+      <div class="analytics-panel" id="analyticsPanel">
+        <div class="ap-title">📊 My Analytics</div>
+        <div class="agrid">
+          <div class="astat2 s1"><div class="sv" id="sDT">0</div><div class="sl">DONE TODAY</div></div>
+          <div class="astat2 s2"><div class="sv" id="sDW">0</div><div class="sl">DONE THIS WEEK</div></div>
+          <div class="astat2 s3"><div class="sv" id="sST">0🔥</div><div class="sl">DAY STREAK</div></div>
+          <div class="astat2 s4"><div class="sv" id="sRA">—</div><div class="sl">CHAOS→CLARITY</div></div>
+        </div>
+        <div class="plabel"><span>🔴 High</span><span id="lH">0/0</span></div>
+        <div class="pbar"><div class="pfill ph" id="pH" style="width:0%"></div></div>
+        <div class="plabel"><span>🟡 Medium</span><span id="lM">0/0</span></div>
+        <div class="pbar"><div class="pfill pm" id="pM" style="width:0%"></div></div>
+        <div class="plabel"><span>🟢 Low</span><span id="lL">0/0</span></div>
+        <div class="pbar"><div class="pfill pl" id="pL" style="width:0%"></div></div>
+        <div class="plabel"><span>📋 Overall</span><span id="lA">0/0</span></div>
+        <div class="pbar"><div class="pfill pa" id="pA" style="width:0%"></div></div>
+        <div class="plabel" style="margin-top:10px"><span>7-Day Activity</span></div>
+        <div class="wchart" id="wchart"></div>
+      </div>
+    </div>
+
+    <div class="pending-bar" id="pendingBar">
+      <div class="pb-title">⏰ Pending by Date</div>
+      <div class="plist" id="plist"></div>
+    </div>
+  </div>
+
+</div>
+
+
+<div class="ctx" id="ctxMenu">
+  <div class="citem" onclick="ctxDoEdit()">✏️ Edit</div>
+  <div class="citem" id="ctxSchedItem" onclick="ctxDoSchedule()">📅 Move to Clear Plan</div>
+  <div class="csep"></div>
+  <div class="citem" onclick="ctxSetPri('high')">🔴 High Priority</div>
+  <div class="citem" onclick="ctxSetPri('med')">🟡 Medium Priority</div>
+  <div class="citem" onclick="ctxSetPri('low')">🟢 Low Priority</div>
+  <div class="csep"></div>
+  <div class="citem danger" onclick="ctxDoDel()">🗑 Delete</div>
+</div>
+
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="mtitle">✏️ Edit</div>
+    <div class="mfield"><label>Text</label><textarea class="minput" id="mText" rows="3" style="width:100%;padding:9px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--fm);font-size:.78rem;outline:none;resize:vertical;user-select:text;margin-bottom:0"></textarea></div>
+    <div class="mfield"><label>Priority</label>
+      <select id="mPri" style="width:100%;padding:8px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:var(--fm);font-size:.78rem;outline:none;">
+        <option value="low">🟢 Low</option>
+        <option value="med">🟡 Medium</option>
+        <option value="high">🔴 High</option>
+      </select>
+    </div>
+    <div class="mbtns">
+      <button class="mbtn cancel" onclick="closeModal()">Cancel</button>
+      <button class="mbtn save" onclick="saveModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="overlay" id="userDetailOverlay">
+  <div class="modal wide">
+    <div class="mtitle" id="udTitle">User Tasks</div>
+    <div id="udContent" style="max-height:60vh;overflow-y:auto;"></div>
+    <div class="mbtns" style="margin-top:12px">
+      <button class="mbtn cancel" onclick="closeUserDetail()">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toastEl"></div>
+
+</body>
+<script src="app.js"></script>
+</html>
